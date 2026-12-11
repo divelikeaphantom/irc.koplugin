@@ -283,10 +283,13 @@ end
 function ChatWidget:showMoreMenu()
     local menu
     local items = {
-        { text = _("Minimize (keep connected)"), callback = function()
-            UIManager:close(menu)
-            UIManager:close(self)
-        end },
+        {
+            text = _("Minimize (keep connected)"),
+            callback = function()
+                UIManager:close(menu)
+                UIManager:close(self)
+            end
+        },
         {
             text = _("Reconnect"),
             callback = function()
