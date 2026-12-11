@@ -200,7 +200,7 @@ end
 function IrcConnection:flush_tx()
     local sock = self.sock
     if not sock or self.tx == "" then return end
-    for _ = 1, 8 do
+    for i = 1, 8 do
         if self.tx == "" or not self.sock then return end
         local res, err, last = self.sock:send(self.tx)
         local upto = res or last or 0
@@ -223,7 +223,8 @@ end
 function IrcConnection:read_rx()
     local sock = self.sock
     if not sock then return end
-    for _ = 1, 64 do
+    local closed = false
+    for i = 1, 64 do
         local data, err, partial = sock:receive(4096)
         if data and data ~= "" then
             self.rx = self.rx .. data
@@ -233,13 +234,12 @@ function IrcConnection:read_rx()
             self.last_rx = socket.gettime()
         end
         if not data or data == "" then
-            if err == "closed" then
-                self:close(_("Connection closed by server"))
-            end
+            if err == "closed" then closed = true end
             break
         end
     end
-    while self.sock do
+    -- dispatch complete lines first, even if the peer just closed: they are valid
+    while true do
         local nl = self.rx:find("\n", 1, true)
         if not nl then break end
         local line = self.rx:sub(1, nl - 1)
@@ -249,6 +249,9 @@ function IrcConnection:read_rx()
             local ok, err = pcall(self.on_line, line)
             if not ok then logger.err("irc connection: on_line callback error:", err) end
         end
+    end
+    if closed then
+        self:close(_("Connection closed by server"))
     end
 end
 
