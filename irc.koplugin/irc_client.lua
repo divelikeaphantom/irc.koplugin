@@ -437,7 +437,7 @@ function IrcClient:handle_line(line)
         end
     elseif cmd == "QUIT" then
         local reason = trailing or ""
-        for _, buf in ipairs(self.buffers) do
+        for _i, buf in ipairs(self.buffers) do
             if buf.kind == "channel" and buf.users[nick] ~= nil then
                 buf.users[nick] = nil
                 self:add_line(buf, T(_("%1 has quit%2"), nick, reason ~= "" and (" (" .. reason .. ")") or ""))
@@ -456,7 +456,7 @@ function IrcClient:handle_line(line)
     elseif cmd == "NICK" then
         local newnick = trailing or params[1]
         if newnick and newnick ~= "" and nick ~= newnick then
-            for _, buf in ipairs(self.buffers) do
+            for _i, buf in ipairs(self.buffers) do
                 if buf.kind == "channel" and buf.users[nick] ~= nil then
                     buf.users[newnick] = buf.users[nick]
                     buf.users[nick] = nil
